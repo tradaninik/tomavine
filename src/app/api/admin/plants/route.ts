@@ -40,7 +40,7 @@ export async function GET() {
 
   const [rows, nurseries, hiddenCount, unmappedCount] = await Promise.all([
     db.product.findMany({
-      orderBy: [{ createdAt: "desc" }],
+      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
       take: 300,
       include: {
         nursery: { select: { id: true, name: true, status: true } },

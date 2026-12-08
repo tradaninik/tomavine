@@ -61,7 +61,7 @@ export async function GET(req: Request) {
         },
       },
     },
-    orderBy: { createdAt: "asc" },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
   });
 
   const loc = parseLocQuery(locRaw, svcLocs);

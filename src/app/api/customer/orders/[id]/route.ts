@@ -21,7 +21,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
           product: { select: { nameEn: true, names: true, botanical: true, category: true } },
         },
       },
-      events: { orderBy: { createdAt: "asc" } },
+      events: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
       review: true,
       payment: { select: { method: true, status: true } },
     },

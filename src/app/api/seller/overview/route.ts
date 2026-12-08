@@ -64,7 +64,7 @@ export async function GET() {
     }),
     db.order.findMany({
       where: { nurseryId: nursery.id },
-      orderBy: { createdAt: "desc" },
+      orderBy: [{ createdAt: "desc" }, { id: "asc" }],
       take: 6,
       select: {
         id: true,

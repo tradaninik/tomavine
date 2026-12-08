@@ -31,7 +31,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ slug: string }
   const products = await db.product.findMany({
     where: { ...publicProductWhere(), nurseryId: nursery.id },
     include: PUBLIC_PRODUCT_INCLUDE,
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
   });
 
   return NextResponse.json({

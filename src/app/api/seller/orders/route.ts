@@ -147,14 +147,14 @@ export async function GET(request: Request) {
 
   const orders = await db.order.findMany({
     where: where,
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
     take: 100,
     include: {
       items: true,
       payment: true,
       // ── ADDED (power pack): timeline events for the expandable
       // per-order panel. Additive — existing consumers ignore it.
-      events: { orderBy: { createdAt: "asc" } },
+      events: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
       user: { select: { name: true, phone: true } },
     },
   });

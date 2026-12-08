@@ -23,7 +23,7 @@ export default async function OrderTokenPage({ params }: { params: Promise<{ tok
     include: {
       nursery: { select: { name: true, phone: true, city: true } },
       user: { select: { name: true } },
-      events: { orderBy: { createdAt: "asc" } },
+      events: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
     },
   });
 

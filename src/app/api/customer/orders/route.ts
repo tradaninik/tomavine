@@ -12,7 +12,7 @@ export async function GET() {
 
   const orders = await db.order.findMany({
     where: { userId: userId },
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
     take: 50,
     include: {
       nursery: { select: { name: true, slug: true, city: true } },

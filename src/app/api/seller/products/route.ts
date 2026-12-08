@@ -73,7 +73,7 @@ export async function GET() {
 
   const products = await db.product.findMany({
     where: { nurseryId: nursery.id },
-    orderBy: { createdAt: "asc" },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     include: {
       variants: true,
       rescue: true,

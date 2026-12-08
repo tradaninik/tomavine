@@ -33,9 +33,7 @@ export async function POST(request: Request) {
       phone: phone,
       consumed: false,
     },
-    orderBy: {
-      createdAt: "desc",
-    },
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
   });
 
   if (!otp) {

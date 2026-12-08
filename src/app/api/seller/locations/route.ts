@@ -43,7 +43,7 @@ export async function GET() {
     db.nurseryServiceArea.findMany({
       where: { nurseryId: nursery.id },
       include: { location: true },
-      orderBy: { createdAt: "asc" },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     }),
   ]);
 

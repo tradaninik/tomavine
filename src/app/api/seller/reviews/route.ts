@@ -13,7 +13,7 @@ export async function GET() {
 
   const reviews = await db.review.findMany({
     where: { product: { nurseryId: nursery.id } },
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
     take: 100,
     include: {
       product: { select: { nameEn: true } },

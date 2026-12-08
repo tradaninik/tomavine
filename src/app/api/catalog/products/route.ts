@@ -150,7 +150,7 @@ export async function GET(req: Request) {
   const products = await db.product.findMany({
     where: where,
     include: PUBLIC_PRODUCT_INCLUDE,
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
     skip: (page - 1) * size,
     take: size,
   });

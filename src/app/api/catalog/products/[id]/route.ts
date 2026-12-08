@@ -31,7 +31,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
       },
       reviews: {
         select: { id: true, stars: true, text: true, reply: true, createdAt: true, user: { select: { name: true } } },
-        orderBy: { createdAt: "desc" },
+        orderBy: [{ createdAt: "desc" }, { id: "asc" }],
       },
     },
   });

@@ -34,7 +34,7 @@ export async function GET(req: Request) {
   const status = new URL(req.url).searchParams.get("status");
   const orders = await db.order.findMany({
     where: status && status !== "ALL" ? { status: status as never } : {},
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ createdAt: "desc" }, { id: "asc" }],
     take: 100,
     include: {
       user: { select: { name: true, phone: true } },
