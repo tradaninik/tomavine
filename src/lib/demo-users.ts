@@ -2,10 +2,11 @@
 // Demo account registry - mission DEMO-1.
 //
 // Email/password accounts for role + region walkthroughs: super
-// admin, a scoped staff admin, the two S6-A demo nursery owners and
-// four buyers. The registry lives in code (not the DB) so the set
-// is versioned and exact; /api/auth/demo upserts the rows on first
-// sign-in and heals profile drift on every later one.
+// admin, a scoped staff admin, the three demo nursery owners (the
+// two S6-A demo nurseries plus Happy Farm) and four buyers. The
+// registry lives in code (not the DB) so the set is versioned and
+// exact; /api/auth/demo upserts the rows on first sign-in and heals
+// profile drift on every later one.
 //
 // Gate: the whole surface is OFF unless DEMO_LOGIN=1 is set in the
 // environment (Vercel -> Settings -> Environment Variables). Unset,
@@ -82,6 +83,21 @@ export const DEMO_USERS: DemoUser[] = [
     city: "Rajahmundry",
     pincode: "533101",
     nurserySlug: "godavari-bio-demo",
+  },
+  {
+    // Mission T2F (decision 16): the third nursery - Happy Farm,
+    // the first Telangana nursery. phone = the t2f seed PROFILE
+    // phone, so OTP and the demo tab land on the same user. When
+    // the owner confirms a real phone, drop this entry and edit the
+    // PROFILE block in scripts/t2f-happy-farm-seed.mjs instead.
+    email: "owner3@tomavine.dev",
+    phone: "+919000000103",
+    name: "Dr.Vardhaman",
+    role: "SELLER",
+    note: "Nursery owner - Happy Farm, Kompally, Hyderabad",
+    city: "Hyderabad",
+    pincode: "501401",
+    nurserySlug: "happy-farm",
   },
   {
     email: "buyer1@tomavine.dev",
