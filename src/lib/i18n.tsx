@@ -14,6 +14,7 @@ import { DICT_S7 } from "./i18n-s7";
 import { DICT_S6C } from "./i18n-s6c";
 import { DICT_ADVR } from "./i18n-advr";
 import { DICT_T1B } from "./i18n-t1b";
+import { DICT_T2 } from "./i18n-t2";
 
 // ─────────────────────────────────────────────────────────────
 // Tomavine language layer (storefront).
@@ -324,6 +325,7 @@ const DICT: Record<Lang, Record<string, string>> = {
     ...DICT_S6C.en,
     ...DICT_ADVR.en,
     ...DICT_T1B.en,
+    ...DICT_T2.en,
   },
   hi: {
     hero_eyebrow: "नर्सरी की हर ज़रूरत, एक जगह",
@@ -613,6 +615,7 @@ const DICT: Record<Lang, Record<string, string>> = {
     ...DICT_S6C.hi,
     ...DICT_ADVR.hi,
     ...DICT_T1B.hi,
+    ...DICT_T2.hi,
   },
   te: {
     hero_eyebrow: "నర్సరీ అవసరాలన్నీ ఒకే చోట",
@@ -902,6 +905,7 @@ const DICT: Record<Lang, Record<string, string>> = {
     ...DICT_S6C.te,
     ...DICT_ADVR.te,
     ...DICT_T1B.te,
+    ...DICT_T2.te,
   },
   kn: {
     hero_eyebrow: "ನರ್ಸರಿಯ ಎಲ್ಲ ಅಗತ್ಯಗಳು ಒಂದೇ ಕಡೆ",
@@ -1191,6 +1195,7 @@ const DICT: Record<Lang, Record<string, string>> = {
     ...DICT_S6C.kn,
     ...DICT_ADVR.kn,
     ...DICT_T1B.kn,
+    ...DICT_T2.kn,
   },
   ta: {
     hero_eyebrow: "நர்சரி தேவைகள் அனைத்தும் ஒரே இடத்தில்",
@@ -1480,6 +1485,7 @@ const DICT: Record<Lang, Record<string, string>> = {
     ...DICT_S6C.ta,
     ...DICT_ADVR.ta,
     ...DICT_T1B.ta,
+    ...DICT_T2.ta,
   },
   mr: {
     hero_eyebrow: "नर्सरीच्या सर्व गरजा एकाच ठिकाणी",
@@ -1769,6 +1775,7 @@ const DICT: Record<Lang, Record<string, string>> = {
     ...DICT_S6C.mr,
     ...DICT_ADVR.mr,
     ...DICT_T1B.mr,
+    ...DICT_T2.mr,
   },
 };
 

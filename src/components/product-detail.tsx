@@ -6,6 +6,8 @@
 // Behaviour is unchanged from the pre-M2 page: data loads from
 // /api/catalog/products/[id], the tab title is set client-side to
 // the localized name, and M2 adds the ShareRow under the CTA.
+// T2G adds the Chat-on-WhatsApp CTA in the seller block (the
+// nursery's phone, localized prefill - spec section 6.10).
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -19,6 +21,7 @@ import { addToCart, displayPriceOf, MAX_QTY } from "@/lib/cart";
 import { BULK_TIERS } from "@/lib/bulk-tiers";
 import { DELIVERY_STATE_OPTIONS, HOME_STATE, isDeliveryState } from "@/lib/states";
 import { ShareRow } from "@/components/share-row";
+import { WaChat } from "@/components/wa-chat";
 import { whatsappLink, type PublicSettings } from "@/lib/settings-shared";
 import { ProductCtaCard } from "@/components/product-cta-card";
 import { ProductMobileBar } from "@/components/product-mobile-bar";
@@ -42,6 +45,7 @@ type Nursery = {
   id: string;
   name: string;
   slug: string;
+  phone: string;
   city: string;
   area: string | null;
   pincode: string;
@@ -404,6 +408,9 @@ export function ProductDetail() {
                 <StarRow value={product.nursery.ratingAvg} />
                 <span className="font-bold">{product.nursery.ratingAvg.toFixed(1)}</span>
                 {(product.nursery.verified || product.nursery.physVerifiedAt) ? <Pill tone="leaf">🛡️ {t("verified")}</Pill> : null}
+              </div>
+              <div className="mt-3">
+                <WaChat phone={product.nursery.phone} context="product" name={name} />
               </div>
             </div>
           </Card>

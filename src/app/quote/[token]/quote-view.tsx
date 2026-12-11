@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useLang } from "@/lib/i18n";
-import { whatsappLink } from "@/lib/settings-shared";
+import { WaChat } from "@/components/wa-chat";
 
 type QItem = { name?: unknown; qty?: unknown; unit?: unknown; note?: unknown };
 
@@ -52,10 +52,6 @@ export default function QuoteView({ quote }: { quote: QuoteViewProps }) {
   const expired = (quote.expired || lapsed) && !answered;
   const sent = fmtDate(quote.createdAt);
   const validUntil = fmtDate(quote.validUntil);
-  const wa =
-    quote.nurseryPhone.length > 0
-      ? whatsappLink(quote.nurseryPhone, "Tomavine quotation " + quote.ref)
-      : "";
 
   async function answer(action: "accept" | "decline") {
     setBusy(true);
@@ -250,16 +246,9 @@ export default function QuoteView({ quote }: { quote: QuoteViewProps }) {
         </div>
       ) : null}
 
-      {wa.length > 0 ? (
-        <a
-          href={wa}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-4 inline-block rounded-xl border border-[#2F6B3F] px-5 py-2.5 text-sm font-semibold text-[#2F6B3F] transition hover:bg-[#2F6B3F]/10"
-        >
-          {t("s4_quote_wa")}
-        </a>
-      ) : null}
+      <div className="mt-4">
+        <WaChat phone={quote.nurseryPhone} context="quote" quoteRef={quote.ref} />
+      </div>
 
       {error ? <p className="mt-3 text-sm font-semibold text-red-700">{error}</p> : null}
     </div>

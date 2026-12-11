@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useLang } from "@/lib/i18n";
-import { whatsappLink } from "@/lib/settings-shared";
+import { WaChat } from "@/components/wa-chat";
 
 type OItem = { name: string; qty: number; unit: number; note: string | null };
 
@@ -115,10 +115,6 @@ export default function OrderView({ order }: { order: OrderViewProps }) {
   const canConfirm = !confirmed && (status === "OUT_FOR_DELIVERY" || status === "DELIVERED");
   const terminalBad = status === "CANCELLED" || status === "REJECTED";
   const stepIdx = LADDER.findIndex((s) => s.status === status);
-  const wa =
-    order.nurseryPhone.length > 0
-      ? whatsappLink(order.nurseryPhone, "Tomavine order " + order.code)
-      : "";
 
   const advPart = order.settlement === null ? null : order.settlement.advance;
   const balPart = order.settlement === null ? null : order.settlement.balance;
@@ -407,16 +403,9 @@ export default function OrderView({ order }: { order: OrderViewProps }) {
         </div>
       ) : null}
 
-      {wa.length > 0 ? (
-        <a
-          href={wa}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-4 inline-block rounded-xl border border-[#2F6B3F] px-5 py-2.5 text-sm font-semibold text-[#2F6B3F] transition hover:bg-[#2F6B3F]/10"
-        >
-          {t("s6_track_wa")}
-        </a>
-      ) : null}
+      <div className="mt-4">
+        <WaChat phone={order.nurseryPhone} context="order" orderCode={order.code} />
+      </div>
 
       {error ? <p className="mt-3 text-sm font-semibold text-red-700">{error}</p> : null}
     </div>

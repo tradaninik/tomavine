@@ -14,6 +14,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
           id: true,
           name: true,
           slug: true,
+          phone: true,
           city: true,
           area: true,
           pincode: true,

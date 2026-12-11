@@ -6,7 +6,9 @@
 // server component that owns generateMetadata and renders this).
 // Behaviour is unchanged from the pre-M2 page: data loads from
 // /api/catalog/nursery/[slug], the tab title is set client-side,
-// and M2 adds the ShareRow in the header card.
+// and M2 adds the ShareRow in the header card. T2G adds the
+// Chat-on-WhatsApp CTA beside it - the nursery's phone with a
+// localized prefill (spec section 6.10).
 // ─────────────────────────────────────────────────────────────
 
 import { useEffect, useState } from "react";
@@ -14,12 +16,14 @@ import { useParams } from "next/navigation";
 import { Btn, Card, Empty, ErrBox, Loading, Pill, ProductTile, StarRow } from "@/app/shop/ui";
 import { useLang } from "@/lib/i18n";
 import { ShareRow } from "@/components/share-row";
+import { WaChat } from "@/components/wa-chat";
 import type { ProductCard } from "@/lib/catalog";
 
 type NurseryInfo = {
   id: string;
   name: string;
   slug: string;
+  phone: string;
   city: string;
   area: string | null;
   pincode: string;
@@ -136,7 +140,8 @@ export function NurseryDetail() {
             ← {t("nurseries")}
           </Btn>
         </div>
-        <div className="mt-4">
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <WaChat phone={nursery.phone} context="nursery" name={nursery.name} />
           <ShareRow key={nursery.slug} title={nursery.name} />
         </div>
         <p className="mt-3 border-t border-[#E4E0CE] pt-3 text-xs text-[#66735F]">{t("legal_marketplace_note")}</p>
