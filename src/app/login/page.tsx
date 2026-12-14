@@ -19,9 +19,9 @@ export default function LoginPage() {
   const [ownerMode, setOwnerMode] = useState(false);
   const [pass, setPass] = useState("");
 
-  // Demo sign-in (mission DEMO-1): the tab appears only when the
-  // demo route answers (DEMO_LOGIN=1 on the server); a 404 keeps
-  // the whole surface hidden.
+  // Email sign-in (missions DEMO-1 + T2H): the tab appears only
+  // when the demo route answers (DEMO_LOGIN=1 on the server); a 404
+  // keeps the whole surface hidden.
   const [demoMode, setDemoMode] = useState(false);
   const [demoUsers, setDemoUsers] = useState<DemoCard[]>([]);
   const [demoEmail, setDemoEmail] = useState("");
@@ -166,7 +166,7 @@ export default function LoginPage() {
     }
     setError("");
     if (!email || !password) {
-      setError("Enter the demo email and password.");
+      setError("Enter your email and password.");
       return;
     }
     setDemoBusy(true);
@@ -204,7 +204,7 @@ export default function LoginPage() {
   }
 
   function demoQuick(email: string) {
-    void demoSignIn(email, "demo1234");
+    void demoSignIn(email, "admin123");
   }
 
   return (
@@ -217,7 +217,7 @@ export default function LoginPage() {
         {demoMode && demoUsers.length > 0 ? (
           <div className="mt-6 space-y-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-[#1C3A2A]/50">
-              Demo accounts (password: demo1234)
+              Email sign-in (password: admin123)
             </p>
             <div className="max-h-64 space-y-2 overflow-y-auto pr-1">
               {demoUsers.map((u) => (
@@ -257,7 +257,7 @@ export default function LoginPage() {
                   type="password"
                   value={demoPass}
                   autoComplete="current-password"
-                  placeholder="demo1234"
+                  placeholder="admin123"
                   onChange={(e) => setDemoPass(e.target.value)}
                 />
               </label>
@@ -376,7 +376,7 @@ export default function LoginPage() {
             }}
             className="mt-4 w-full text-center text-sm text-[#1C3A2A]/60 underline"
           >
-            {demoMode ? "Use OTP sign-in instead" : "Demo accounts"}
+            {demoMode ? "Use OTP sign-in instead" : "Email sign-in"}
           </button>
         ) : null}
         {!demoMode ? (

@@ -11,8 +11,9 @@
 // Gate: the whole surface is OFF unless DEMO_LOGIN=1 is set in the
 // environment (Vercel -> Settings -> Environment Variables). Unset,
 // the route 404s and the login page never renders the demo tab.
-// The password is demo1234 - acceptable for a gated demo, never
-// for an ungated production deployment.
+// The password is admin123 (owner-set 2026-12-14, mission T2H) -
+// acceptable for a gated demo, never for an ungated production
+// deployment.
 //
 // Phones: the owner/buyer accounts REUSE the S6-A seed phones
 // (+91 90000 001xx / 002xx) so they arrive attached to the seeded
@@ -23,7 +24,7 @@
 // accounts can never receive a real WhatsApp message.
 // ----------------------------------------------------------------
 
-export const DEMO_PASSWORD = "demo1234";
+export const DEMO_PASSWORD = "admin123";
 
 export type DemoRole = "SUPER_ADMIN" | "ADMIN" | "SELLER" | "CUSTOMER";
 
@@ -85,16 +86,20 @@ export const DEMO_USERS: DemoUser[] = [
     nurserySlug: "godavari-bio-demo",
   },
   {
-    // Mission T2F (decision 16): the third nursery - Happy Farm,
-    // the first Telangana nursery. phone = the t2f seed PROFILE
-    // phone, so OTP and the demo tab land on the same user. When
-    // the owner confirms a real phone, drop this entry and edit the
-    // PROFILE block in scripts/t2f-happy-farm-seed.mjs instead.
-    email: "owner3@tomavine.dev",
-    phone: "+919000000103",
+    // Mission T2H (owner ask 2026-12-14): the owner-confirmed real
+    // values replace the T2F demo slots - the static email ID
+    // happyfarms@tomavine.dev (password admin123), the real phone
+    // +919032754069 (chat, OTP and alerts land on the real device)
+    // and the Shamshabad area. The t2f seed PROFILE block and the
+    // live DB row carry the same values (scripts/
+    // t2h-happy-farm-realdata.mjs migrated the DB in place); every
+    // later email sign-in re-heals the profile + nursery link,
+    // exactly like the other accounts.
+    email: "happyfarms@tomavine.dev",
+    phone: "+919032754069",
     name: "Dr.Vardhaman",
     role: "SELLER",
-    note: "Nursery owner - Happy Farm, Kompally, Hyderabad",
+    note: "Nursery owner - Happy Farm, Shamshabad, Hyderabad",
     city: "Hyderabad",
     pincode: "501401",
     nurserySlug: "happy-farm",

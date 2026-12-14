@@ -10,11 +10,16 @@
 // PRODUCTION ONBOARDING: after it, Happy Farm is live on the site.
 //
 // CONFIRM slots (decision 16): the owner gave the nursery name, slug
-// and owner name (Dr.Vardhaman, 2026-12-11); every other PROFILE value
-// below is a DEMO DEFAULT marked CONFIRM. To swap in real values
-// later: edit the PROFILE block, run this script with --remove, then
-// run it again plain. Nothing outside the PROFILE block and the
-// CATALOG block below holds nursery data.
+// and owner name (Dr.Vardhaman, 2026-12-11) and confirmed the phone
+// + area (2026-12-14, mission T2H: +919032754069, Shamshabad);
+// every other PROFILE value below is a DEMO DEFAULT marked CONFIRM.
+// To swap in real values later: edit the PROFILE block, run this
+// script with --remove, then run it again plain. Nothing outside the
+// PROFILE block and the CATALOG block below holds nursery data.
+// NOTE (T2H): Happy Farm is now LIVE with real data - buyers may
+// hold orders/quotes against its products, and the FKs can block
+// the --remove path. Prefer the in-place patch (scripts/
+// t2h-happy-farm-realdata.mjs) for data changes from now on.
 //
 // Scope - writes ONLY rows it owns, all keyed off the PROFILE:
 //   - the SELLER user (PROFILE.phone) and the Happy Farm nursery
@@ -49,12 +54,12 @@ const PROFILE = {
   name: "Happy Farm",                // owner-given (NOT a CONFIRM slot)
   slug: "happy-farm",                // owner-given (NOT a CONFIRM slot)
   ownerName: "Dr.Vardhaman",         // owner-given (2026-12-11): real owner name - no longer a CONFIRM slot
-  phone: "+919000000103",            // CONFIRM: real owner/nursery phone (chat, OTP, alerts)
+  phone: "+919032754069",            // owner-given (2026-12-14, T2H): real owner/nursery phone (chat, OTP, alerts)
   gstin: "36HAPPYFARM01Z5",          // CONFIRM: real GSTIN (the demo default is not a real registration)
   city: "Hyderabad",                 // CONFIRM: demo default - the platform's first Telangana nursery
-  area: "Kompally",                  // CONFIRM: demo default
-  pincode: "501401",                 // CONFIRM: demo default
-  growArea: "Fruit orchard blocks and grafting sheds on 6 acres near Kompally", // CONFIRM: demo default
+  area: "Shamshabad",                // owner-given (2026-12-14, T2H): real area
+  pincode: "501401",                 // CONFIRM: owner kept the demo default for now (2026-12-14)
+  growArea: "Fruit orchard blocks and grafting sheds on 6 acres near Shamshabad", // CONFIRM: demo default (area updated, T2H)
 };
 
 const BUYER1 = "+919000000201"; // s6 demo buyer: Green Fields Farm
