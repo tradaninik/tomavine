@@ -6,6 +6,41 @@
 //
 //   node scripts/t2h-happy-farm-realdata.mjs
 //
+// v3 (2026-12-15 re-issue; fb4d731 committed the v1 copy of this
+// file - the refusal-throwing guard - because its mission script
+// was not gated on zero failed checks; this re-issue supersedes
+// that committed copy in place):
+//   - v1's run 1 died on a Neon cold start ("Can't reach database
+//     server") - the first query is now warmed with retries
+//     (3 attempts, 8 seconds apart, transient errors only).
+//   - v1 refused to run when the real-phone user already owned a
+//     second nursery. That is exactly what the live DB holds: the
+//     +919032754069 account self-onboarded through the public /sell
+//     form, creating a PENDING "happy-farms" shell owned by that
+//     phone. This patch resolves the clash deterministically:
+//       * an EMPTY shell (0 products, 0 orders, 0 service listings,
+//         0 quotes - nothing but the application row itself) is
+//         deleted after its full snapshot is printed, so Happy Farm
+//         becomes the single listing and the email sign-in's
+//         self-healing link (nursery.ownerId is unique) can point
+//         at it;
+//       * a shell with ANY live content is NOT touched - the patch
+//         aborts with the counts so a human merges it by hand.
+//
+// v4 (2026-12-15 re-issue after the t2h3 run): BOTH v3 patch runs
+//   crashed with "Invalid time value" right after the seller
+//   upsert - the clash snapshot called new Date(clash.createdAt)
+//   .toISOString(), but the Nursery model has NO createdAt column
+//   (schema.prisma: its only date is physVerifiedAt DateTime?), so
+//   clash.createdAt is undefined and new Date(undefined) is an
+//   Invalid Date. The offline fake-DB worlds had invented a
+//   createdAt the real schema never had - that false green is now
+//   fixed too (the worlds mirror the real row shapes). v4 reads NO
+//   date off the clash row at all: the snapshot prints
+//   slug/name/status/area/city/pincode/phone + the content counts,
+//   which is everything a human merge decision needs. Nothing else
+//   changed from v3.
+//
 // Why IN PLACE (not the t2f seed's --remove + re-run): Happy Farm
 // has been LIVE since T2F (2026-12-11) - buyers may already hold
 // orders and quotations against its products, and OrderItem /
@@ -17,21 +52,24 @@
 // constants below):
 //   1. upsert the real-phone seller user (+919032754069):
 //      Dr.Vardhaman, SELLER, Hyderabad, 501401 - an existing
-//      OTP-created account for that phone (role CUSTOMER) is
-//      promoted to SELLER here, so both login paths (email
-//      happyfarms@tomavine.dev and OTP on the real phone) land
-//      on the same seller row.
-//   2. update the happy-farm nursery IN PLACE: ownerId -> that
+//      OTP-created account for that phone is aligned here, so both
+//      login paths (email happyfarms@tomavine.dev and OTP on the
+//      real phone) land on the same seller row.
+//   2. resolve a self-onboarding clash owned by that user (see
+//      above; the clash slug is also excluded from the scope
+//      tripwire counts so folding an empty shell away never reads
+//      back as a change to other nurseries).
+//   3. update the happy-farm nursery IN PLACE: ownerId -> that
 //      user, phone -> +919032754069, area -> Shamshabad. Every
 //      other column (gstin, city, pincode, status, ratingAvg,
 //      products) is untouched.
-//   3. retire the T2F demo seller (+919000000103): its whatsapp
+//   4. retire the T2F demo seller (+919000000103): its whatsapp
 //      bindings and audit rows are deleted, then the user itself
 //      - UNLESS orders/reviews/journals/subscriptions still
 //      reference it, in which case the row stays (it owns no
 //      nursery; requireNursery blocks the seller console) and
 //      the script says so.
-//   4. read back everything the mission script checks, and count
+//   5. read back everything the mission script checks, and count
 //      the kaveri/godavari rows before + after to prove they
 //      never moved.
 //
@@ -60,7 +98,30 @@ function validPhone(p) {
   return /^\+91[6-9]\d{9}$/.test(p);
 }
 
-async function countOthers() {
+// v2: Neon cold starts (a suspended compute waking up) fail the
+// first connect with "Can't reach database server" / socket
+// timeouts. Retry ONLY errors that look transient; everything else
+// rethrows immediately.
+const TRANSIENT = /Can't reach database server|Timed out|timeout|timed out|Connection terminated|Connection closed|socket hang up|ECONNRESET|ECONNREFUSED|ETIMEDOUT|ENOTFOUND|P1001|P1002|P1008/i;
+async function withRetry(label, fn, attempts = 3, waitMs = 8000) {
+  let last = null;
+  for (let i = 1; i <= attempts; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      last = e;
+      const msg = String((e && e.message) || e);
+      if (i === attempts || !TRANSIENT.test(msg)) {
+        break;
+      }
+      console.log("[retry] " + label + ": attempt " + i + " failed transiently - retrying in " + (waitMs / 1000) + "s ...");
+      await new Promise((r) => setTimeout(r, waitMs));
+    }
+  }
+  throw last;
+}
+
+async function countOthers(excludeSlugs) {
   const products = await prisma.product.count({
     where: { nursery: { slug: { in: OTHER_DEMO_NURSERIES } } },
   });
@@ -68,7 +129,7 @@ async function countOthers() {
     where: { product: { nursery: { slug: { in: OTHER_DEMO_NURSERIES } } } },
   });
   const nurseries = await prisma.nursery.count({
-    where: { slug: { notIn: [...OTHER_DEMO_NURSERIES, SLUG] } },
+    where: { slug: { notIn: excludeSlugs } },
   });
   return { products, reviews, nurseries };
 }
@@ -80,13 +141,15 @@ async function main() {
     throw new Error("REAL_PHONE " + REAL_PHONE + " fails the OTP phone regex.");
   }
 
-  const nursery = await prisma.nursery.findUnique({ where: { slug: SLUG } });
+  // First DB touch, warmed with retries so a Neon cold start cannot
+  // abort the mission on its own.
+  const nursery = await withRetry("connect", () =>
+    prisma.nursery.findUnique({ where: { slug: SLUG } })
+  );
   if (!nursery) {
     throw new Error("Happy Farm (slug " + SLUG + ") not found - run  node scripts/t2f-happy-farm-seed.mjs  first.");
   }
   console.log("Found nursery: " + nursery.name + " (" + SLUG + ", id " + nursery.id + ", status " + nursery.status + ")");
-
-  const before = await countOthers();
 
   // 1. Upsert the real-phone seller (both login paths converge here).
   const seller = await prisma.user.upsert({
@@ -96,24 +159,43 @@ async function main() {
   });
   console.log("Upserted seller: " + OWNER_NAME + " (" + REAL_PHONE + ", role " + seller.role + ")");
 
-  // Guard: the real user must not already own a DIFFERENT nursery
-  // (ownerId is unique; only a hand-edited DB could trip this).
+  // 2. clash resolution: the real-phone user may have self-onboarded
+  //    via /sell, creating a second nursery. ownerId is unique - Happy
+  //    Farm cannot take the link while the shell holds it (and the
+  //    email sign-in's own self-healing link would trip P2002 too).
   const clash = await prisma.nursery.findFirst({
     where: { ownerId: seller.id, slug: { not: SLUG } },
-    select: { slug: true },
   });
+  let excludeSlugs = [...OTHER_DEMO_NURSERIES, SLUG];
   if (clash) {
-    throw new Error("User " + REAL_PHONE + " already owns nursery " + clash.slug + " - refusing to move the Happy Farm link.");
+    const cProducts = await prisma.product.count({ where: { nurseryId: clash.id } });
+    const cOrders = await prisma.order.count({ where: { nurseryId: clash.id } });
+    const cServices = await prisma.serviceListing.count({ where: { nurseryId: clash.id } });
+    const cQuotes = await prisma.quote.count({ where: { nurseryId: clash.id } });
+    const cAreas = await prisma.nurseryServiceArea.count({ where: { nurseryId: clash.id } });
+    console.log("T2H CLASH " + clash.slug + " name=" + clash.name + " status=" + clash.status + " area=" + clash.area + " city=" + clash.city + " pincode=" + clash.pincode + " phone=" + clash.phone);
+    console.log("T2H CLASH " + clash.slug + " content: products=" + cProducts + " orders=" + cOrders + " services=" + cServices + " quotes=" + cQuotes + " serviceAreas=" + cAreas);
+    if (cProducts === 0 && cOrders === 0 && cServices === 0 && cQuotes === 0) {
+      console.log("T2H RESOLVED empty self-onboarding shell " + clash.slug + " (" + clash.name + ", status " + clash.status + ") deleted - Happy Farm is the single listing.");
+      await prisma.nursery.delete({ where: { id: clash.id } });
+    } else {
+      throw new Error("nursery " + clash.slug + " owned by " + REAL_PHONE + " has live content (products=" + cProducts + ", orders=" + cOrders + ", services=" + cServices + ", quotes=" + cQuotes + ") - NOT touching it. Merge or delete it by hand, then re-run.");
+    }
+    excludeSlugs.push(clash.slug);
   }
 
-  // 2. Update the nursery IN PLACE (only the three fields T2H owns).
+  // Scope tripwire: counted AFTER the fold so deleting an empty
+  // shell never reads back as a change to other nurseries.
+  const before = await countOthers(excludeSlugs);
+
+  // 3. Update the nursery IN PLACE (only the three fields T2H owns).
   await prisma.nursery.update({
     where: { id: nursery.id },
     data: { ownerId: seller.id, phone: REAL_PHONE, area: AREA },
   });
   console.log("Updated nursery: ownerId -> real seller, phone -> " + REAL_PHONE + ", area -> " + AREA);
 
-  // 3. Retire the T2F demo seller when nothing references it.
+  // 4. Retire the T2F demo seller when nothing references it.
   const old = await prisma.user.findUnique({ where: { phone: OLD_PHONE } });
   let oldStatus = "absent";
   if (old) {
@@ -135,10 +217,10 @@ async function main() {
   }
   console.log("Old demo seller " + OLD_PHONE + ": " + oldStatus);
 
-  // 4. Read back + verify everything the mission checks.
+  // 5. Read back + verify everything the mission checks.
   const row = await prisma.nursery.findUnique({ where: { slug: SLUG } });
   const owner = await prisma.user.findUnique({ where: { id: row.ownerId } });
-  const after = await countOthers();
+  const after = await countOthers(excludeSlugs);
   const unchanged =
     before.products === after.products &&
     before.reviews === after.reviews &&
